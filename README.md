@@ -45,12 +45,9 @@ def calculator_view(request):
 
 OUTPUT:
 
-Run the development server from `calculator_project/`:
-```powershell
-python manage.py runserver
-```
+<img width="1913" height="945" alt="image" src="https://github.com/user-attachments/assets/e474ec5a-4f89-40a3-a852-bf5bcbf19c58" />
+<img width="1913" height="968" alt="image" src="https://github.com/user-attachments/assets/d80d33c2-3216-4a1d-9062-c859de8dda8b" />
 
-Open in browser: `http://127.0.0.1:8000/`
 
 Verified operations:
 - Addition (`+`), Subtraction (`-`), Multiplication (`×`), Division (`÷`), Modulo (`%`)
