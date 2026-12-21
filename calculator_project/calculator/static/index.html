@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Standard Calculator - EX-06</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #312e81 100%);
+            font-family: "Segoe UI", system-ui, sans-serif;
+            padding: 20px;
+            color: #f8fafc;
+        }
+        h1 {
+            font-size: 22px;
+            margin-bottom: 14px;
+            letter-spacing: 0.6px;
+            color: #c7d2fe;
+        }
+        .calculator {
+            width: 340px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        .display {
+            background: #020617;
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: right;
+            margin-bottom: 16px;
+            border: 1px solid rgba(99, 102, 241, 0.25);
+        }
+        .history {
+            font-size: 13px;
+            color: #94a3b8;
+            min-height: 18px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .current {
+            font-size: 32px;
+            font-weight: 600;
+            margin-top: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        button {
+            height: 54px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.08s, filter 0.15s;
+            color: #f8fafc;
+            background: #1e293b;
+        }
+        button:hover {
+            filter: brightness(1.18);
+        }
+        button:active {
+            transform: scale(0.96);
+        }
+        .op {
+            background: #4f46e5;
+        }
+        .sci {
+            background: #334155;
+            font-size: 16px;
+            color: #c7d2fe;
+        }
+        .clear {
+            background: #dc2626;
+        }
+        .equal {
+            background: #16a34a;
+            grid-column: span 2;
+        }
+        .footer {
+            margin-top: 16px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <h1>Standard Calculator</h1>
+    <div class="calculator">
+        <div class="display">
+            <div class="history" id="history"></div>
+            <div class="current" id="display">0</div>
+        </div>
+        <div class="keys">
+            <button class="clear" onclick="clearAll()">C</button>
+            <button class="sci" onclick="backspace()">&#9003;</button>
+            <button class="sci" onclick="appendOperator('%')">%</button>
+            <button class="op" onclick="appendOperator('/')">&#247;</button>
+
+            <button class="sci" onclick="applyUnary('sqrt')">&radic;x</button>
+            <button class="sci" onclick="applyUnary('sq')">x&sup2;</button>
+            <button class="sci" onclick="applyUnary('inv')">1/x</button>
+            <button class="op" onclick="appendOperator('*')">&times;</button>
+
+            <button onclick="appendDigit('7')">7</button>
+            <button onclick="appendDigit('8')">8</button>
+            <button onclick="appendDigit('9')">9</button>
+            <button class="op" onclick="appendOperator('-')">&minus;</button>
+
+            <button onclick="appendDigit('4')">4</button>
+            <button onclick="appendDigit('5')">5</button>
+            <button onclick="appendDigit('6')">6</button>
+            <button class="op" onclick="appendOperator('+')">+</button>
+
+            <button onclick="appendDigit('1')">1</button>
+            <button onclick="appendDigit('2')">2</button>
+            <button onclick="appendDigit('3')">3</button>
+            <button class="sci" onclick="toggleSign()">&plusmn;</button>
+
+            <button onclick="appendDigit('0')">0</button>
+            <button onclick="appendDigit('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+    <div class="footer">&copy; 2026 SATHISWARAN M (26008745) | 8 Operations: +, &minus;, &times;, &divide;, %, x&sup2;, &radic;x, 1/x</div>
+
+    <script>
+        let current = '0';
+        let previous = null;
+        let operator = null;
+        let resetNext = false;
+
+        const displayEl = document.getElementById('display');
+        const historyEl = document.getElementById('history');
+
+        function updateDisplay() {
+            displayEl.textContent = current;
+            if (previous !== null && operator) {
+                const sym = { '+': '+', '-': '−', '*': '×', '/': '÷', '%': '%' }[operator];
+                historyEl.textContent = `${previous} ${sym}`;
+            } else {
+                historyEl.textContent = '';
+            }
+        }
+
+        function appendDigit(digit) {
+            if (resetNext || current === 'Error') {
+                current = digit === '.' ? '0.' : digit;
+                resetNext = false;
+            } else if (digit === '.') {
+                if (!current.includes('.')) current += '.';
+            } else {
+                current = current === '0' ? digit : current + digit;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (current === 'Error') return;
+            if (operator && !resetNext) {
+                calculate();
+            }
+            previous = parseFloat(current);
+            operator = op;
+            resetNext = true;
+            updateDisplay();
+        }
+
+        function formatResult(num) {
+            if (!Number.isFinite(num)) return 'Error';
+            return String(parseFloat(num.toPrecision(12)));
+        }
+
+        function calculate() {
+            if (operator === null || previous === null) return;
+            const b = parseFloat(current);
+            let result;
+            switch (operator) {
+                case '+': result = previous + b; break;
+                case '-': result = previous - b; break;
+                case '*': result = previous * b; break;
+                case '/': result = b === 0 ? NaN : previous / b; break;
+                case '%': result = b === 0 ? NaN : previous % b; break;
+            }
+            const sym = { '+': '+', '-': '−', '*': '×', '/': '÷', '%': '%' }[operator];
+            historyEl.textContent = `${previous} ${sym} ${b} =`;
+            current = formatResult(result);
+            previous = null;
+            operator = null;
+            resetNext = true;
+            displayEl.textContent = current;
+        }
+
+        function applyUnary(type) {
+            if (current === 'Error') return;
+            const val = parseFloat(current);
+            let result;
+            let label = '';
+            if (type === 'sqrt') {
+                result = val < 0 ? NaN : Math.sqrt(val);
+                label = `√(${val}) =`;
+            } else if (type === 'sq') {
+                result = val * val;
+                label = `(${val})² =`;
+            } else if (type === 'inv') {
+                result = val === 0 ? NaN : 1 / val;
+                label = `1/(${val}) =`;
+            }
+            historyEl.textContent = label;
+            current = formatResult(result);
+            resetNext = true;
+            displayEl.textContent = current;
+        }
+
+        function toggleSign() {
+            if (current === '0' || current === 'Error') return;
+            current = current.startsWith('-') ? current.slice(1) : '-' + current;
+            updateDisplay();
+        }
+
+        function backspace() {
+            if (resetNext || current === 'Error') {
+                current = '0';
+                resetNext = false;
+            } else {
+                current = current.length > 1 ? current.slice(0, -1) : '0';
+                if (current === '-') current = '0';
+            }
+            updateDisplay();
+        }
+
+        function clearAll() {
+            current = '0';
+            previous = null;
+            operator = null;
+            resetNext = false;
+            updateDisplay();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9' || e.key === '.') appendDigit(e.key);
+            else if (['+', '-', '*', '/', '%'].includes(e.key)) appendOperator(e.key);
+            else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calculate(); }
+            else if (e.key === 'Backspace') backspace();
+            else if (e.key === 'Escape') clearAll();
+        });
+    </script>
+</body>
+</html>
